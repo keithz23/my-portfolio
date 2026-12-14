@@ -763,13 +763,16 @@
   width: 100%;
   cursor: zoom-in;
   aspect-ratio: 16 / 10;
-  border-bottom: 1px solid var(--border);
   background: var(--secondary);
   overflow: hidden;
 }
 
 .project-preview:focus-visible {
   outline-offset: -4px;
+}
+
+.project-preview .preview-icon {
+  right: 7.625rem;
 }
 
 .preview-icon {
