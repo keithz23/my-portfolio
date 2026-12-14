@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, CaretRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import ProjectCardFrame from "../project-card-frame";
+import ProjectMedia, { type FlowKind } from "../project-media";
 import ProjectPreview from "../project-preview";
 
 type Project = {
@@ -12,6 +13,7 @@ type Project = {
 };
 
 type FeaturedProject = Project & {
+  flow: FlowKind;
   contribution: string;
   github: string;
   image: { src: string; alt: string };
@@ -20,6 +22,7 @@ type FeaturedProject = Project & {
 const featuredProjects: FeaturedProject[] = [
   {
     title: "Bluesky Social",
+    flow: "feed.pipeline",
     label: "Full-stack social platform",
     description:
       "A social network for sharing posts, following accounts, and starting conversations.",
@@ -47,6 +50,7 @@ const featuredProjects: FeaturedProject[] = [
   },
   {
     title: "EcomGrove",
+    flow: "commerce.flow",
     label: "E-commerce platform",
     description:
       "An online storefront with an admin portal for managing products and orders.",
@@ -125,7 +129,9 @@ function ProjectCard({ project, titleLevel }: { project: FeaturedProject; titleL
 
   return (
     <ProjectCardFrame>
-      <ProjectPreview title={project.title} {...project.image} />
+      <ProjectMedia flow={project.flow} title={project.title}>
+        <ProjectPreview title={project.title} {...project.image} />
+      </ProjectMedia>
       <div className="project-card-copy">
         <p className="project-category">{project.label}</p>
         <Title>{project.title}</Title>
