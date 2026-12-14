@@ -1,139 +1,129 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CircleHalf, List, X } from "@phosphor-icons/react";
+import { Moon, Sun } from "@phosphor-icons/react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import Logo from "../../public/logo.png";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { profile } from "../profile";
 
 const links = [
-  { label: "About", id: "about" },
-  { label: "Work", id: "projects" },
-  { label: "Contact", id: "contact" },
+  { href: "/about", label: "Experience" },
+  { href: "/work", label: "Projects" },
+  { href: "#contact", label: "Contact" },
 ];
 
-export default function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("home");
-  const { resolvedTheme, setTheme } = useTheme();
+const subscribeToNothing = () => () => {};
 
-  useEffect(() => {
-    const sections = ["home", ...links.map((link) => link.id)]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      { rootMargin: "-20% 0px -65%", threshold: [0, 0.2, 0.5] },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const go = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setOpen(false);
+function subscribeToPosition(update: () => void) {
+  // Next.js can change only the hash through pushState, without scrolling.
+  const historyEvents = "navigation" in window && window.navigation instanceof EventTarget
+    ? window.navigation
+    : null;
+  // Wait for Next.js to finish committing the new URL before updating React.
+  const afterNavigation = () => queueMicrotask(update);
+  historyEvents?.addEventListener("currententrychange", afterNavigation);
+  const observer = new ResizeObserver(update);
+  observer.observe(document.body);
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  window.addEventListener("hashchange", update);
+  window.addEventListener("popstate", update);
+  return () => {
+    observer.disconnect();
+    historyEvents?.removeEventListener("currententrychange", afterNavigation);
+    window.removeEventListener("scroll", update);
+    window.removeEventListener("resize", update);
+    window.removeEventListener("hashchange", update);
+    window.removeEventListener("popstate", update);
   };
+}
+
+function visibleSection() {
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  if (atBottom && (window.scrollY > 0 || location.hash === "#contact")) return "#contact";
+  if (location.pathname !== "/" || window.scrollY <= 0) return null;
+
+  for (const [id, href] of [["projects", "/work"], ["experience", "/about"]]) {
+    const rect = document.getElementById(id)?.getBoundingClientRect();
+    if (rect && rect.top <= 100 && rect.bottom > 100) return href;
+  }
+  return null;
+}
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const section = useSyncExternalStore(subscribeToPosition, visibleSection, () => null);
+  const active = section ?? pathname;
+  const hasContact = pathname === "/" || links.some(({ href }) => href === pathname);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const selected = hovered ?? active;
+  const { setTheme, resolvedTheme } = useTheme();
+  // Match the server markup until React can read the browser's theme.
+  const isHydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
+  const isDark = resolvedTheme === "dark";
+
+  useLayoutEffect(() => {
+    const nav = navigation.current;
+    if (!nav) return;
+    const link = nav.querySelector<HTMLElement>("[data-highlight]");
+    if (!link) return;
+
+    const position = () => {
+      nav.style.setProperty("--tab-left", `${link.offsetLeft}px`);
+      nav.style.setProperty("--tab-width", `${link.offsetWidth}px`);
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(nav);
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, [selected]);
 
   return (
-    <header className="h-20 border-b border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
-      <nav
-        className="fixed inset-x-0 top-0 z-40 border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.65)] dark:border-zinc-800 dark:bg-zinc-950/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.05)]"
-        aria-label="Primary navigation"
-      >
-        <div className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto] items-center px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:px-10">
-          <button
-            type="button"
-            onClick={() => go("home")}
-            className="group flex w-fit items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          >
-            <span className="grid h-9 w-9 place-items-center bg-zinc-900 font-mono text-xs font-semibold text-white transition-transform duration-300 group-hover:-rotate-3 group-active:scale-[.98] dark:bg-zinc-100 dark:text-zinc-950">
-              <Image
-                src={Logo}
-                alt="Keith Vuong logo"
-                width={36}
-                height={36}
-                priority
-              />
-            </span>
-            <span className="block text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-              Keith Vuong
-            </span>
-            <span className="block font-mono text-[9px] uppercase tracking-[.18em] text-zinc-400">
-              Full-stack developer
-            </span>
-          </button>
-
-          <div className="hidden items-center gap-1 md:flex">
-            {links.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => go(link.id)}
-                aria-current={active === link.id ? "location" : undefined}
-                className="nav-link"
-              >
-                {link.label}
-                <span />
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setTheme(resolvedTheme === "dark" ? "light" : "dark")
-              }
-              aria-label="Toggle color theme"
-              className="icon-button"
+    <header className="site-header">
+      <Link className="wordmark" href="/" aria-label={`${profile.name} home`}>
+        <span className="wordmark-logo">
+          <Image src="/logo.png" alt="" width={64} height={64} loading="eager" />
+        </span>
+        <span className="wordmark-name">{profile.name}</span>
+      </Link>
+      <div className="header-actions">
+        <nav
+          ref={navigation}
+          className="top-navigation"
+          aria-label="Primary"
+          onPointerLeave={() => setHovered(null)}
+          onKeyDown={() => setHovered(null)}
+        >
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href === "#contact" && !hasContact ? "/#contact" : href}
+              aria-current={active === href ? (pathname === href ? "page" : "location") : undefined}
+              data-highlight={selected === href ? "" : undefined}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setHovered(href);
+              }}
+              onNavigate={() => setHovered(null)}
             >
-              <CircleHalf size={18} weight="regular" />
-            </button>
-            <button
-              type="button"
-              onClick={() => go("contact")}
-              className="hidden h-10 items-center border border-zinc-900 px-4 text-xs font-semibold transition-all duration-300 hover:bg-zinc-900 hover:text-white active:translate-y-px sm:inline-flex dark:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
-            >
-              Start a conversation
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen((value) => !value)}
-              aria-label="Toggle navigation"
-              aria-expanded={open}
-              className="icon-button md:hidden"
-            >
-              {open ? (
-                <X size={18} weight="regular" />
-              ) : (
-                <List size={19} weight="regular" />
-              )}
-            </button>
-          </div>
-        </div>
-        {open && (
-          <div className="border-t border-zinc-200 bg-white px-4 py-3 md:hidden dark:border-zinc-800 dark:bg-zinc-950">
-            {links.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => go(link.id)}
-                className="flex w-full items-center justify-between border-b border-zinc-100 px-1 py-4 text-left text-sm font-medium last:border-0 dark:border-zinc-900"
-              >
-                <span>{link.label}</span>
-                <span className="font-mono text-[10px] text-zinc-400">
-                  0{links.indexOf(link) + 1}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </nav>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <button
+          className="theme-toggle"
+          type="button"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          aria-label="Dark theme"
+          aria-pressed={isHydrated && resolvedTheme ? isDark : undefined}
+        >
+          <Moon className="theme-moon" size={18} aria-hidden="true" />
+          <Sun className="theme-sun" size={18} aria-hidden="true" />
+        </button>
+      </div>
     </header>
   );
 }
