@@ -1,21 +1,33 @@
-import {
-  ArrowUpRight,
-  BookOpenText,
-  ChatCircleDots,
-  Check,
-  Code,
-  Kanban,
-  ShoppingBagOpen,
-  Warehouse,
-} from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
+import { ArrowUpRight, ArrowRight, CaretRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import ProjectCardFrame from "../project-card-frame";
+import ProjectPreview from "../project-preview";
 
-const projects = [
+type Project = {
+  title: string;
+  label: string;
+  description: string;
+  highlights: string[];
+  tech: string[];
+};
+
+type FeaturedProject = Project & {
+  contribution: string;
+  github: string;
+  image: { src: string; alt: string };
+};
+
+const featuredProjects: FeaturedProject[] = [
   {
-    number: "01",
     title: "Bluesky Social",
     label: "Full-stack social platform",
     description:
-      "A complete social experience with personalized feeds, profiles, posts, follows, real-time chat, notifications, and moderation tools.",
+      "A social network for sharing posts, following accounts, and starting conversations.",
+    contribution: "I built Redis-backed feeds, real-time chat, and image moderation.",
+    image: {
+      src: "/projects/bluesky-home.webp",
+      alt: "Konekt home feed with a sample photo post and controls to like, reply, repost, and save",
+    },
     highlights: [
       "Redis-backed fan-out feeds and rate limiting",
       "Socket.IO chat and real-time notifications",
@@ -31,15 +43,18 @@ const projects = [
       "Redis",
       "AWS Rekognition",
     ],
-    github: "https://github.com/keithz23/Bluesky-Social",
-    icon: ChatCircleDots,
+    github: "https://github.com/keithz23/social-platform",
   },
   {
-    number: "02",
     title: "EcomGrove",
     label: "E-commerce platform",
     description:
-      "A commerce product connecting a customer storefront, an administration portal, and a consistent typed data flow from interface to API.",
+      "An online storefront with an admin portal for managing products and orders.",
+    contribution: "I integrated Stripe and SePay payments with webhook-driven order updates.",
+    image: {
+      src: "/projects/ecomgrove.webp",
+      alt: "EcomGrove storefront product catalog",
+    },
     highlights: [
       "Stripe and SePay payment gateways with webhook-based confirmation and state machine-driven order status updates",
       "JWT and RBAC authorization",
@@ -48,307 +63,132 @@ const projects = [
     ],
     tech: ["Next.js", "TypeScript", "NestJS", "Stripe", "SePay", "Redis"],
     github: "https://github.com/keithz23/EcomGrove",
-    icon: ShoppingBagOpen,
   },
+];
+
+const otherProjects: Project[] = [
   {
-    number: "03",
     title: "Dictiohub",
     label: "Dictionary application",
     description:
-      "A focused dictionary application with a cached lookup API and an automated cloud delivery workflow.",
+      "A dictionary app with a Redis-cached lookup API and automated deployment to AWS.",
     highlights: [
       "Redis-cached lookup API",
       "AWS EC2 and RDS deployment",
       "CI/CD with GitHub Actions",
     ],
     tech: ["Node.js", "Redis", "AWS EC2", "AWS RDS"],
-    github: null,
-    icon: BookOpenText,
   },
   {
-    number: "04",
     title: "Jiramisu",
     label: "Project management",
     description:
-      "A Jira-inspired workspace for planning sprints, managing backlogs, and moving work through role-aware task boards.",
+      "A project management app for planning sprints, managing backlogs, and assigning access to task boards.",
     highlights: [
       "Sprint and backlog management",
       "Drag-and-drop task boards",
       "Role-based access control",
     ],
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    github: null,
-    icon: Kanban,
   },
   {
-    number: "05",
     title: "InventorySys",
-    label: "Operations system",
+    label: "Inventory management",
     description:
-      "An inventory system for retail and wholesale teams to track stock movement and keep day-to-day operations visible.",
+      "An inventory system for retail and wholesale teams to track stock movement and run operational reports.",
     highlights: [
       "Inventory and stock tracking",
       "Retail and wholesale workflows",
       "Operational reporting",
     ],
     tech: ["Java", "Spring MVC", "SQL Server", "JavaScript"],
-    github: null,
-    icon: Warehouse,
   },
 ];
 
-const featuredProjects = projects.slice(0, 2);
-const archiveProjects = projects.slice(2);
-
-function BlueskyVisual() {
+function TechnicalDetails({ project }: { project: Project }) {
   return (
-    <div className="system-canvas" aria-hidden="true">
-      <div className="system-toolbar">
-        <div>
-          <span />
-          <span />
-          <span />
-        </div>
-        <p>feed.pipeline</p>
+    <details className="project-details">
+      <summary aria-label={`Technical details for ${project.title}`}>
+        <CaretRight size={14} aria-hidden="true" /> Technical details
+      </summary>
+      <div className="project-details-body">
+        <ul className="bullet-list">
+          {project.highlights.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </div>
-      <div className="grid grow grid-cols-[4rem_1fr]">
-        <div className="system-rail">
-          <ChatCircleDots size={22} weight="regular" />
-        </div>
-        <div className="p-5 sm:p-7">
-          <div className="flex items-center justify-between">
-            <p className="system-label">Realtime feed</p>
-            <span className="status-dot" />
-          </div>
-          <div className="mt-7 space-y-3">
-            {[
-              "Fan-out event",
-              "Redis cache",
-              "Rekognition scan",
-              "Socket delivery",
-            ].map((item, index) => (
-              <div key={item} className="feed-row">
-                <span className="font-mono text-[9px] text-blue-600 dark:text-blue-400">
-                  0{index + 1}
-                </span>
-                <span>{item}</span>
-                <span className="ml-auto h-1.5 w-12 bg-zinc-200 dark:bg-zinc-700" />
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 grid grid-cols-[1.4fr_.6fr] gap-3">
-            <div className="h-20 border border-zinc-200 p-3 dark:border-zinc-700">
-              <span className="block h-1.5 w-3/5 bg-blue-600/25" />
-              <span className="mt-3 block h-1.5 w-4/5 bg-zinc-200 dark:bg-zinc-700" />
-              <span className="mt-2 block h-1.5 w-2/5 bg-zinc-200 dark:bg-zinc-700" />
-            </div>
-            <div className="grid place-items-center bg-blue-600 text-xs font-semibold text-white dark:bg-blue-500">
-              LIVE
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </details>
   );
 }
 
-function CommerceVisual() {
+function ProjectCard({ project, titleLevel }: { project: FeaturedProject; titleLevel: "h2" | "h3" }) {
+  const Title = titleLevel;
+
   return (
-    <div className="system-canvas" aria-hidden="true">
-      <div className="system-toolbar">
-        <div>
-          <span />
-          <span />
-          <span />
+    <ProjectCardFrame>
+      <ProjectPreview title={project.title} {...project.image} />
+      <div className="project-card-copy">
+        <p className="project-category">{project.label}</p>
+        <Title>{project.title}</Title>
+        <p className="project-description">{project.description}</p>
+        <p className="project-contribution">{project.contribution}</p>
+        <ul className="project-technologies" aria-label="Technologies">
+          {project.tech.map((technology) => <li key={technology}>{technology}</li>)}
+        </ul>
+        <div className="project-actions">
+          <a
+            className="project-source"
+            href={project.github}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`View ${project.title} source on GitHub`}
+          >
+            <GithubLogo size={17} aria-hidden="true" />
+            Source code
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
         </div>
-        <p>commerce.flow</p>
+        <TechnicalDetails project={project} />
       </div>
-      <div className="p-5 sm:p-7">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="system-label">Storefront / Admin</p>
-            <p className="mt-2 text-xl font-semibold tracking-[-.04em] text-zinc-900 dark:text-zinc-100">
-              One typed data flow
-            </p>
-          </div>
-          <ShoppingBagOpen
-            size={25}
-            weight="regular"
-            className="text-blue-600 dark:text-blue-400"
-          />
-        </div>
-        <div className="mt-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <div className="commerce-node">
-            <span>01</span>
-            <p>Next.js SSR</p>
-          </div>
-          <ArrowUpRight
-            size={16}
-            weight="regular"
-            className="rotate-45 text-zinc-400"
-          />
-          <div className="commerce-node">
-            <span>02</span>
-            <p>NestJS API</p>
-          </div>
-        </div>
-        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <div className="commerce-node">
-            <span>03</span>
-            <p>Payment webhook</p>
-          </div>
-          <ArrowUpRight
-            size={16}
-            weight="regular"
-            className="rotate-45 text-zinc-400"
-          />
-          <div className="commerce-node border-blue-600/50 dark:border-blue-400/50">
-            <span>04</span>
-            <p>Order state</p>
-          </div>
-        </div>
-      </div>
-    </div>
+    </ProjectCardFrame>
   );
 }
 
-function FeaturedProject({
-  project,
-  index,
-}: {
-  project: (typeof projects)[number];
-  index: number;
-}) {
-  return (
-    <article
-      className={`project-case sticky ${index === 0 ? "project-stack-first" : "project-stack-second"}`}
-    >
-      <div className="grid gap-8 lg:grid-cols-[.92fr_1.08fr] lg:gap-14">
-        {index === 0 ? <BlueskyVisual /> : <CommerceVisual />}
-        <div className="flex flex-col py-1 lg:py-4">
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
-            <div>
-              <p className="section-index">Case {project.number}</p>
-              <h3 className="mt-3 text-3xl font-semibold tracking-[-.045em] text-zinc-950 sm:text-4xl dark:text-zinc-50">
-                {project.title}
-              </h3>
-            </div>
-            <span className="project-type">{project.label}</span>
-          </div>
-          <p className="mt-6 max-w-[58ch] leading-7 text-zinc-600 dark:text-zinc-300">
-            {project.description}
-          </p>
-          <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-            {project.highlights.map((highlight) => (
-              <li key={highlight} className="project-highlight">
-                <Check size={14} weight="regular" />
-                {highlight}
-              </li>
-            ))}
-          </ul>
-          <div className="tech-ledger">
-            {project.tech.map((tech) => (
-              <span key={tech}>{tech}</span>
-            ))}
-          </div>
-          <div className="mt-auto pt-8">
-            <a
-              href={project.github ?? "#"}
-              target="_blank"
-              rel="noreferrer"
-              className="text-link"
-            >
-              <Code size={16} weight="regular" /> Explore source{" "}
-              <ArrowUpRight size={15} weight="regular" />
-            </a>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export default function ProjectsSection() {
+export default function ProjectsSection({ all = false }: { all?: boolean }) {
   return (
     <section
       id="projects"
-      className="section-shell border-t border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
+      className="projects-section"
+      aria-labelledby="projects-title"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10">
-        <header className="grid gap-8 lg:grid-cols-[.58fr_1.42fr] lg:gap-20">
-          <p className="section-index">02 / Selected work</p>
-          <div>
-            <h2 className="section-title max-w-[13ch]">
-              Systems explained through decisions, not decoration.
-            </h2>
-            <p className="mt-7 max-w-[61ch] leading-7 text-zinc-600 dark:text-zinc-400">
-              Two deeper case studies show how product behavior connects to
-              access control, data flow, caching, real-time delivery, and
-              infrastructure. The remaining work stays concise below.
-            </p>
-          </div>
+      {!all && (
+        <header className="section-heading">
+          <h2 id="projects-title">Selected projects</h2>
+          <Link href="/work" className="text-link entry-link">
+            All projects <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </header>
-
-        <div className="mt-20 space-y-8">
-          {featuredProjects.map((project, index) => (
-            <FeaturedProject
-              key={project.title}
-              project={project}
-              index={index}
-            />
+      )}
+      <div className="featured-projects">
+        {featuredProjects.map((project) => (
+          <ProjectCard key={project.title} project={project} titleLevel={all ? "h2" : "h3"} />
+        ))}
+      </div>
+      {all && (
+        <div className="other-projects">
+          <h2>More projects</h2>
+          {otherProjects.map((project) => (
+            <article className="project-entry" key={project.title}>
+              <p className="project-category">{project.label}</p>
+              <div>
+                <h3>{project.title}</h3>
+                <p className="project-description">{project.description}</p>
+                <p className="project-stack">{project.tech.join(" · ")}</p>
+                <TechnicalDetails project={project} />
+              </div>
+            </article>
           ))}
         </div>
-
-        <div className="mt-28 grid gap-10 border-t border-zinc-300 pt-10 lg:grid-cols-[.58fr_1.42fr] lg:gap-20 dark:border-zinc-700">
-          <div>
-            <p className="section-index">Project archive</p>
-            <p className="mt-5 max-w-xs text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-              Smaller systems that broaden the range across cloud delivery, team
-              workflows, and business operations.
-            </p>
-          </div>
-          <div className="border-t border-zinc-300 dark:border-zinc-700">
-            {archiveProjects.map((project) => {
-              const Icon = project.icon;
-              return (
-                <article key={project.title} className="archive-row group">
-                  <span className="font-mono text-[10px] text-blue-600 dark:text-blue-400">
-                    {project.number}
-                  </span>
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        size={19}
-                        weight="regular"
-                        className="text-zinc-400 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-blue-400"
-                      />
-                      <h3 className="font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-                        {project.title}
-                      </h3>
-                    </div>
-                    <p className="mt-2 max-w-[55ch] text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-                      {project.description}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                      {project.tech.map((tech) => (
-                        <span
-                          key={tech}
-                          className="font-mono text-[9px] uppercase tracking-[.13em] text-zinc-400"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="project-type hidden sm:block">
-                    {project.label}
-                  </span>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

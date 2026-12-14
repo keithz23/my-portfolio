@@ -1,0 +1,7 @@
+# Compact portfolio restyle
+
+Restyled the existing Next.js portfolio using the Magic UI portfolio's compact résumé direction: a 640px content column, initials avatar, experience disclosure, education row, monochrome skill badges, two-column project cards, centered contact section, and a floating navigation dock. On phones the projects stack into one column. Existing project descriptions, engineering highlights, repository URLs, employer, education, and contact destinations are retained. The contact action now opens email directly.
+
+The user's selected compact reference takes precedence over the design skill's full-screen sections and template dealing. No dependencies, photographs, fabricated metrics, or external template code were added. Light/dark mode, reduced-motion support, keyboard focus, native section anchors, and a skip link are retained. Skill scripts are excluded from application ESLint.
+
+Validation: application lint, TypeScript, production build, and git diff whitespace checks passed. The build reports the existing missing metadataBase warning. The first build required a network-enabled retry for the existing Google Fonts. Desktop screenshot at /tmp/keith-compact-desktop.png was visually inspected. The skill layout checker crashed twice with an internal undefined sections error; no automated layout pass is claimed. Full consistency/performance audits and real-device verification were not completed.
