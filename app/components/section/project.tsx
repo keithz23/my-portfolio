@@ -1,74 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, CaretRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, ArrowRight, CaretRight, FlowArrowIcon, GithubLogo, TreeStructureIcon } from "@phosphor-icons/react/dist/ssr";
 import ProjectCardFrame from "../project-card-frame";
-import ProjectMedia, { type FlowKind } from "../project-media";
+import ProjectMedia from "../project-media";
 import ProjectPreview from "../project-preview";
-
-type Project = {
-  title: string;
-  label: string;
-  description: string;
-  highlights: string[];
-  tech: string[];
-};
-
-type FeaturedProject = Project & {
-  flow: FlowKind;
-  contribution: string;
-  github: string;
-  image: { src: string; alt: string };
-};
-
-const featuredProjects: FeaturedProject[] = [
-  {
-    title: "Bluesky Social",
-    flow: "feed.pipeline",
-    label: "Full-stack social platform",
-    description:
-      "A social network for sharing posts, following accounts, and starting conversations.",
-    contribution: "I built Redis-backed feeds, real-time chat, and image moderation.",
-    image: {
-      src: "/projects/bluesky-home.webp",
-      alt: "Konekt home feed with a sample photo post and controls to like, reply, repost, and save",
-    },
-    highlights: [
-      "Redis-backed fan-out feeds and rate limiting",
-      "Socket.IO chat and real-time notifications",
-      "AWS Rekognition-powered image analysis and moderation workflow",
-      "JWT, OTP, RBAC, and audit logging",
-      "ECS Fargate, ALB, RDS, ElastiCache, and S3",
-    ],
-    tech: [
-      "Next.js",
-      "NestJS",
-      "Prisma",
-      "PostgreSQL",
-      "Redis",
-      "AWS Rekognition",
-    ],
-    github: "https://github.com/keithz23/social-platform",
-  },
-  {
-    title: "EcomGrove",
-    flow: "commerce.flow",
-    label: "E-commerce platform",
-    description:
-      "An online storefront with an admin portal for managing products and orders.",
-    contribution: "I integrated Stripe and SePay payments with webhook-driven order updates.",
-    image: {
-      src: "/projects/ecomgrove.webp",
-      alt: "EcomGrove storefront product catalog",
-    },
-    highlights: [
-      "Stripe and SePay payment gateways with webhook-based confirmation and state machine-driven order status updates",
-      "JWT and RBAC authorization",
-      "Redis caching for backend workloads",
-      "Next.js SSR for product pages",
-    ],
-    tech: ["Next.js", "TypeScript", "NestJS", "Stripe", "SePay", "Redis"],
-    github: "https://github.com/keithz23/EcomGrove",
-  },
-];
+import { featuredProjects, type FeaturedProject, type Project } from "../../work/projects";
 
 const otherProjects: Project[] = [
   {
@@ -109,13 +44,15 @@ const otherProjects: Project[] = [
   },
 ];
 
-function TechnicalDetails({ project }: { project: Project }) {
+function TechnicalDetails({ project, archive = false }: { project: Project; archive?: boolean }) {
   return (
     <details className="project-details">
-      <summary aria-label={`Technical details for ${project.title}`}>
-        <CaretRight size={14} aria-hidden="true" /> Technical details
+      <summary aria-label={archive ? project.title : `Technical details for ${project.title}`}>
+        <CaretRight size={14} aria-hidden="true" /> {archive ? project.title : "Technical details"}
       </summary>
       <div className="project-details-body">
+        <p>{project.description}</p>
+        <p className="project-stack">{project.tech.join(" · ")}</p>
         <ul className="bullet-list">
           {project.highlights.map((item) => <li key={item}>{item}</li>)}
         </ul>
@@ -127,34 +64,31 @@ function TechnicalDetails({ project }: { project: Project }) {
 function ProjectCard({ project, titleLevel }: { project: FeaturedProject; titleLevel: "h2" | "h3" }) {
   const Title = titleLevel;
 
+  const Diagram = project.flow === "feed.pipeline" ? TreeStructureIcon : FlowArrowIcon;
   return (
     <ProjectCardFrame>
-      <ProjectMedia flow={project.flow} title={project.title}>
-        <ProjectPreview title={project.title} {...project.image} />
-      </ProjectMedia>
-      <div className="project-card-copy">
-        <p className="project-category">{project.label}</p>
-        <Title>{project.title}</Title>
-        <p className="project-description">{project.description}</p>
-        <p className="project-contribution">{project.contribution}</p>
-        <ul className="project-technologies" aria-label="Technologies">
-          {project.tech.map((technology) => <li key={technology}>{technology}</li>)}
-        </ul>
-        <div className="project-actions">
-          <a
-            className="project-source"
-            href={project.github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`View ${project.title} source on GitHub`}
-          >
-            <GithubLogo size={17} aria-hidden="true" />
-            Source code
+      <Title>{project.title}</Title>
+      <p className="project-description">{project.summary}</p>
+      <ProjectPreview title={project.title} {...project.image} />
+      <div className="project-actions">
+        <Link href={`/work/${project.slug}`} className="text-link">
+          Case study <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+        <Link href={`/work/${project.slug}/architecture`} className="text-link">
+          {project.diagram} <Diagram size={15} aria-hidden="true" />
+        </Link>
+        <ProjectMedia flow={project.flow} title={project.title} />
+      </div>
+      {titleLevel === "h2" && (
+        <div className="project-resources">
+          <TechnicalDetails project={project} />
+          <a className="text-link" href={project.github} target="_blank" rel="noreferrer"
+            aria-label={`View ${project.title} source on GitHub`}>
+            <GithubLogo size={17} aria-hidden="true" /> Source code
             <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
-        <TechnicalDetails project={project} />
-      </div>
+      )}
     </ProjectCardFrame>
   );
 }
@@ -181,16 +115,9 @@ export default function ProjectsSection({ all = false }: { all?: boolean }) {
       </div>
       {all && (
         <div className="other-projects">
-          <h2>More projects</h2>
-          {otherProjects.map((project) => (
+          {otherProjects.map(project => (
             <article className="project-entry" key={project.title}>
-              <p className="project-category">{project.label}</p>
-              <div>
-                <h3>{project.title}</h3>
-                <p className="project-description">{project.description}</p>
-                <p className="project-stack">{project.tech.join(" · ")}</p>
-                <TechnicalDetails project={project} />
-              </div>
+              <TechnicalDetails project={project} archive />
             </article>
           ))}
         </div>

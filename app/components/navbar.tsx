@@ -1,79 +1,104 @@
 "use client";
 
-import { Moon, Sun } from "@phosphor-icons/react";
+import {
+  ArrowUpRightIcon, BriefcaseIcon, EnvelopeSimpleIcon, FolderOpenIcon,
+  GithubLogoIcon, HouseIcon, LinkedinLogoIcon, MoonIcon, SunIcon,
+} from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { profile } from "../profile";
+import { ContactButton } from "./section/contact";
 
 const links = [
-  { href: "/about", label: "Experience" },
-  { href: "/work", label: "Projects" },
-  { href: "#contact", label: "Contact" },
+  { href: "/", label: "Home", Icon: HouseIcon },
+  { href: "/about", label: "Experience", Icon: BriefcaseIcon },
+  { href: "/work", label: "Projects", Icon: FolderOpenIcon },
 ];
 
-const subscribeToNothing = () => () => {};
+const accents = [
+  ["clay", "Terracotta"], ["forest", "Pine"], ["sea", "Sea blue"], ["iris", "Iris"],
+];
 
-function subscribeToPosition(update: () => void) {
-  // Next.js can change only the hash through pushState, without scrolling.
-  const historyEvents = "navigation" in window && window.navigation instanceof EventTarget
-    ? window.navigation
-    : null;
-  // Wait for Next.js to finish committing the new URL before updating React.
-  const afterNavigation = () => queueMicrotask(update);
-  historyEvents?.addEventListener("currententrychange", afterNavigation);
-  const observer = new ResizeObserver(update);
-  observer.observe(document.body);
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  window.addEventListener("hashchange", update);
-  window.addEventListener("popstate", update);
+function subscribe(update: () => void) {
+  window.addEventListener("storage", update);
+  window.addEventListener("accentchange", update);
   return () => {
-    observer.disconnect();
-    historyEvents?.removeEventListener("currententrychange", afterNavigation);
-    window.removeEventListener("scroll", update);
-    window.removeEventListener("resize", update);
-    window.removeEventListener("hashchange", update);
-    window.removeEventListener("popstate", update);
+    window.removeEventListener("storage", update);
+    window.removeEventListener("accentchange", update);
   };
 }
 
-function visibleSection() {
-  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-  if (atBottom && (window.scrollY > 0 || location.hash === "#contact")) return "#contact";
-  if (location.pathname !== "/" || window.scrollY <= 0) return null;
+let sessionAccent: string | undefined;
 
-  for (const [id, href] of [["projects", "/work"], ["experience", "/about"]]) {
-    const rect = document.getElementById(id)?.getBoundingClientRect();
-    if (rect && rect.top <= 100 && rect.bottom > 100) return href;
-  }
-  return null;
+function getAccent() {
+  if (sessionAccent) return sessionAccent;
+  try {
+    const saved = localStorage.getItem("portfolio-accent");
+    if (saved && accents.some(([value]) => value === saved)) return saved;
+  } catch { /* Storage may be disabled. */ }
+  return "clay";
 }
 
-export default function Navbar() {
+function setAccent(value: string) {
+  try {
+    localStorage.setItem("portfolio-accent", value);
+    sessionAccent = undefined;
+  } catch {
+    sessionAccent = value;
+  }
+  window.dispatchEvent(new Event("accentchange"));
+}
+
+export function Identity() {
+  return (
+    <div className="identity">
+      <Image src="/keith-vuong.webp" alt={profile.name} width={94} height={94} unoptimized loading="eager" />
+      <p>Full-stack developer</p>
+      {profile.openToWork && <span className="availability">Open to work</span>}
+    </div>
+  );
+}
+
+export function AccentPicker() {
+  const accent = useSyncExternalStore(subscribe, getAccent, () => "clay");
+  useLayoutEffect(() => {
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
+
+  return (
+    <div className="swatches" role="group" aria-label="Accent color">
+      {accents.map(([value, label]) => (
+        <button type="button" key={value} data-color={value} aria-label={label}
+          aria-pressed={accent === value} onClick={() => setAccent(value)} />
+      ))}
+    </div>
+  );
+}
+
+const subscribeToNothing = () => () => {};
+
+export default function Navbar({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const section = useSyncExternalStore(subscribeToPosition, visibleSection, () => null);
-  const active = section ?? pathname;
-  const hasContact = pathname === "/" || links.some(({ href }) => href === pathname);
+  const active = pathname.startsWith("/work/") ? "/work" : pathname;
   const [hovered, setHovered] = useState<string | null>(null);
   const navigation = useRef<HTMLElement>(null);
   const selected = hovered ?? active;
   const { setTheme, resolvedTheme } = useTheme();
-  // Match the server markup until React can read the browser's theme.
-  const isHydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
-  const isDark = resolvedTheme === "dark";
+  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
+  const dark = resolvedTheme === "dark";
 
   useLayoutEffect(() => {
     const nav = navigation.current;
-    if (!nav) return;
-    const link = nav.querySelector<HTMLElement>("[data-highlight]");
-    if (!link) return;
-
+    const link = nav?.querySelector<HTMLElement>("[data-highlight]");
+    if (!nav || !link) return;
     const position = () => {
-      nav.style.setProperty("--tab-left", `${link.offsetLeft}px`);
+      nav.style.setProperty("--tab-x", `${link.offsetLeft}px`);
+      nav.style.setProperty("--tab-y", `${link.offsetTop}px`);
       nav.style.setProperty("--tab-width", `${link.offsetWidth}px`);
+      nav.style.setProperty("--tab-height", `${link.offsetHeight}px`);
     };
     position();
     const observer = new ResizeObserver(position);
@@ -84,45 +109,50 @@ export default function Navbar() {
 
   return (
     <header className="site-header">
-      <Link className="wordmark" href="/" aria-label={`${profile.name} home`}>
-        <span className="wordmark-logo">
-          <Image src="/logo.png" alt="" width={64} height={64} loading="eager" />
-        </span>
-        <span className="wordmark-name">{profile.name}</span>
-      </Link>
-      <div className="header-actions">
-        <nav
-          ref={navigation}
-          className="top-navigation"
-          aria-label="Primary"
-          onPointerLeave={() => setHovered(null)}
-          onKeyDown={() => setHovered(null)}
-        >
-          {links.map(({ href, label }) => (
+      <div className="sidebar">
+        <Link className="wordmark" href="/" aria-label={`${profile.name} home`}>
+          <span className="wordmark-logo">
+            <Image src="/logo.png" alt="" width={64} height={64} loading="eager" />
+          </span>
+          {profile.name}
+        </Link>
+        <Identity />
+        <nav ref={navigation} className="top-navigation" aria-label="Primary"
+          onPointerLeave={() => setHovered(null)} onKeyDown={() => setHovered(null)}>
+          {links.map(({ href, label, Icon }) => (
             <Link
               key={href}
-              href={href === "#contact" && !hasContact ? "/#contact" : href}
-              aria-current={active === href ? (pathname === href ? "page" : "location") : undefined}
+              href={href}
+              aria-current={active === href ? "page" : undefined}
               data-highlight={selected === href ? "" : undefined}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setHovered(href);
-              }}
+              onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(href); }}
               onNavigate={() => setHovered(null)}
             >
-              {label}
+              <Icon size={17} aria-hidden="true" />{label}
             </Link>
           ))}
+          <ContactButton highlighted={selected === "#contact"} onHover={() => setHovered("#contact")}>
+            <EnvelopeSimpleIcon size={17} aria-hidden="true" />Contact
+          </ContactButton>
         </nav>
-        <button
-          className="theme-toggle"
-          type="button"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          aria-label="Dark theme"
-          aria-pressed={isHydrated && resolvedTheme ? isDark : undefined}
-        >
-          <Moon className="theme-moon" size={18} aria-hidden="true" />
-          <Sun className="theme-sun" size={18} aria-hidden="true" />
-        </button>
+        <div className="socials">
+          <a href={profile.github} target="_blank" rel="noreferrer">
+            <GithubLogoIcon size={17} aria-hidden="true" />GitHub<ArrowUpRightIcon size={13} aria-hidden="true" />
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            <LinkedinLogoIcon size={17} aria-hidden="true" />LinkedIn<ArrowUpRightIcon size={13} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="header-actions">
+          {children}
+          <button className="theme-toggle" type="button" aria-label="Dark theme"
+            onClick={() => setTheme(dark ? "light" : "dark")}
+            aria-pressed={hydrated && resolvedTheme ? dark : undefined}>
+            <MoonIcon className="theme-moon" size={17} aria-hidden="true" />
+            <SunIcon className="theme-sun" size={17} aria-hidden="true" />
+          </button>
+        </div>
+        <AccentPicker />
       </div>
     </header>
   );

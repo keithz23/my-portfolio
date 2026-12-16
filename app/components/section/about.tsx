@@ -2,22 +2,10 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { profile } from "../../profile";
 
-const experienceHighlights = [
-  {
-    summary: "Build HR tools for employee profiles, GPS attendance, and shift scheduling.",
-    detail: "Build HR tools for employee profiles, GPS attendance, and shift scheduling with role-based access.",
-  },
-  {
-    summary: "Develop CRM features and internal REST APIs.",
-    detail: "Develop CRM features and internal REST APIs with React, Next.js, React Native, NestJS, TypeScript, PostgreSQL, and MySQL.",
-  },
-  {
-    summary: "Manage iOS and Android releases for the App Store and Google Play.",
-    detail: "Manage App Store and Google Play releases with EAS, including build configuration, code signing, and deployment.",
-  },
-];
-
-const additionalHighlights = [
+const highlights = [
+  "Build HR tools for employee profiles, GPS attendance and shift scheduling with role-based access.",
+  "Develop CRM features and internal REST APIs with React, Next.js, React Native, NestJS, TypeScript, PostgreSQL and MySQL.",
+  "Manage App Store and Google Play releases with EAS, including build configuration, code signing and deployment.",
   "Design authentication and authorization with JWT, OAuth, and API versioning.",
   "Improve performance with Redis caching, query tuning, pagination, and database indexing.",
 ];
@@ -30,34 +18,33 @@ const skills = [
 ];
 
 export function ExperienceSection({ summary = false }: { summary?: boolean }) {
-  const highlights = summary
-    ? experienceHighlights.map((item) => item.summary)
-    : [...experienceHighlights.map((item) => item.detail), ...additionalHighlights];
-
+  const Heading = summary ? "h2" : "h1";
+  const Company = summary ? "h3" : "h2";
   return (
     <section id="experience" className="experience-section" aria-labelledby="experience-title">
       <header className="section-heading">
-        <h2 id="experience-title">Experience</h2>
+        <Heading id="experience-title">Experience</Heading>
         {summary && (
-          <Link className="text-link entry-link" href="/about#experience">
-            Full experience <ArrowRight size={16} aria-hidden="true" />
+          <Link className="text-link entry-link" href="/about">
+            Details <ArrowRight size={15} aria-hidden="true" />
           </Link>
         )}
       </header>
       <article className="experience-entry">
         <header className="entry-header">
-          <div className="experience-company">
-            <span className="company-initials" aria-hidden="true">SD</span>
-            <div>
-              <h3>Sea Dragon Technology</h3>
-              <p className="entry-subtitle">{profile.role}</p>
-            </div>
-          </div>
+          <Company>Sea Dragon Technology</Company>
           <p className="entry-date"><time dateTime="2024-04">Apr 2024</time> – Present</p>
         </header>
-        <ul className="bullet-list">
-          {highlights.map((item) => <li key={item}>{item}</li>)}
-        </ul>
+        {summary ? (
+          <p>I build tools for HR teams to manage employee records, track attendance and schedule shifts. I also handle iOS and Android releases.</p>
+        ) : (
+          <>
+            <p>{profile.role} · {profile.location}</p>
+            <ul className="bullet-list">
+              {highlights.map(item => <li key={item}>{item}</li>)}
+            </ul>
+          </>
+        )}
       </article>
     </section>
   );
@@ -66,7 +53,7 @@ export function ExperienceSection({ summary = false }: { summary?: boolean }) {
 export function SkillsSection() {
   return (
     <section id="skills" className="resume-section" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
+      <h2 id="skills-title">Tools I use</h2>
       <dl className="skill-list">
         {skills.map(({ area, tools }) => (
           <div key={area}>

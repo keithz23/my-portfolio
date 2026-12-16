@@ -1,22 +1,25 @@
 .media {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(32rem, 100% - 1.5rem);
+  max-width: none;
+  max-height: 94dvh;
   container-type: inline-size;
-  overflow: clip;
-  border-bottom: 1px solid var(--border);
 }
 
-/* Keep the 16:10 screenshot intact and make room for touch targets on small cards. */
-.screenshot::after {
-  content: "";
-  display: block;
-  height: 0;
+.close {
+  position: absolute;
+  z-index: 1;
+  right: .625rem;
+  top: .625rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
-.screenshot[inert]::after {
-  height: max(0px, 17.125rem - 62.5cqw);
-}
-
-.toggle, .run, .node, .name {
+.run, .node, .name {
   display: flex;
   align-items: center;
   gap: .375rem;
@@ -24,67 +27,31 @@
   font-weight: 500;
 }
 
-.toggle, .run, .node {
+.run, .node {
   justify-content: center;
-  border-radius: .625rem;
+  border-radius: .4rem;
 }
 
-.toggle {
-  position: absolute;
-  z-index: 1;
-  top: .75rem;
-  right: .75rem;
-  width: 6.5rem;
-  height: 2.5rem;
-  color: #152238;
-  background-color: #fffffff2;
-  border: 1px solid #d9e1eb;
-  box-shadow: 0 2px 10px #21334c15;
-}
-
-.toggle[aria-expanded="true"], .node {
+.node {
   color: var(--foreground);
   background-color: var(--card);
   border: 1px solid var(--border);
-  box-shadow: 0 2px 6px #18336d0a;
 }
 
 .flow {
-  position: absolute;
-  inset: 0;
-  --tone: #2857c2;
-  --wash: #f3f7ff;
-  --wire: color-mix(in srgb, var(--tone) 45%, var(--wash));
+  --tone: var(--primary);
+  --wire: color-mix(in srgb, var(--tone) 45%, var(--secondary));
   --halo: color-mix(in srgb, var(--tone) 10%, transparent);
   display: grid;
   grid-template-rows: 2.5rem 1fr auto;
-  gap: .5rem;
+  gap: .75rem;
   padding: .75rem;
-  background-color: var(--wash);
-  background-image:
-    radial-gradient(ellipse at 50% 46%, var(--halo), transparent 72%),
-    radial-gradient(color-mix(in srgb, var(--wire) 42%, transparent) .8px, transparent 1px);
-  background-size: auto, 15px 15px;
-}
-
-.flow[data-commerce] {
-  --tone: #08715a;
-  --wash: #f1faf7;
-}
-
-:global(.dark) .flow {
-  --tone: #96bdff;
-  --wash: #101c32;
-}
-
-:global(.dark) .flow[data-commerce] {
-  --tone: #82e2c5;
-  --wash: #102824;
+  background: var(--secondary);
 }
 
 .name {
   color: var(--tone);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   letter-spacing: -.025em;
 }
 
@@ -221,25 +188,10 @@
 @media (hover: hover) {
   .node:hover { border-color: var(--tone); }
   .run:hover { box-shadow: 0 4px 12px var(--halo); }
-  .toggle:hover { border-color: var(--primary); }
+  .close:hover { color: var(--primary); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .screenshot::after {
-    transition: height 240ms cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .screenshot { transition: filter 190ms ease-out; }
-  .screenshot[inert] { filter: blur(3px); }
-
-  .flow {
-    transition: opacity 190ms ease-out, filter 190ms ease-out, background-color var(--theme-timing);
-  }
-
-  @starting-style {
-    .flow { opacity: 0; filter: blur(3px); }
-  }
-
   .node, .run { transition: var(--theme-colors), box-shadow 180ms ease; }
 }
 
