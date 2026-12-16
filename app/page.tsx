@@ -1,7 +1,6 @@
 import ProfileIntro from "./components/interactive";
 import PageContent from "./components/page-content";
-import { EducationSection, ExperienceSection, SkillsSection } from "./components/section/about";
-import ContactSection from "./components/section/contact";
+import { ExperienceSection } from "./components/section/about";
 import ProjectsSection from "./components/section/project";
 
 export default function Home() {
@@ -10,9 +9,6 @@ export default function Home() {
       <ProfileIntro />
       <ExperienceSection summary />
       <ProjectsSection />
-      <SkillsSection />
-      <EducationSection />
-      <ContactSection />
     </PageContent>
   );
 }

@@ -2,34 +2,32 @@
 
 import {
   ArrowCounterClockwiseIcon, CreditCardIcon, DatabaseIcon, FlowArrowIcon,
-  ImageIcon, NotePencilIcon, PackageIcon, PauseIcon, PlayIcon, QrCodeIcon,
+  XIcon, NotePencilIcon, PackageIcon, PauseIcon, PlayIcon, QrCodeIcon,
   TreeStructureIcon, UserIcon, WebhooksLogoIcon, type Icon,
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./project-media.module.css";
 
 export type FlowKind = "feed.pipeline" | "commerce.flow";
 
-type MediaProps = { flow: FlowKind; title: string; children: ReactNode };
-
-export default function ProjectMedia({ flow, title, children }: MediaProps) {
-  const [showFlow, setShowFlow] = useState(false);
-  const ViewIcon = showFlow ? ImageIcon : FlowArrowIcon;
-
+export default function ProjectMedia({ flow, title }: { flow: FlowKind; title: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   return (
-    <div className={styles.media} role="group" aria-label={`${title} preview`}>
-      <div className={styles.screenshot} inert={showFlow}>{children}</div>
-      <button
-        type="button"
-        className={styles.toggle}
-        onClick={() => setShowFlow(!showFlow)}
-        aria-expanded={showFlow}
-      >
-        <ViewIcon size={17} aria-hidden="true" />
-        {showFlow ? "View UI" : "View flow"}
+    <>
+      <button type="button" className="text-link" aria-haspopup="dialog"
+        onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
+        View flow <PlayIcon size={13} weight="fill" aria-hidden="true" />
       </button>
-      {showFlow && <ProjectFlow flow={flow} />}
-    </div>
+      <dialog className={styles.media} ref={dialog} aria-label={`${title} flow`}
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+        onClose={() => setOpen(false)}>
+        <button className={styles.close} type="button" aria-label="Close flow" onClick={() => dialog.current?.close()}>
+          <XIcon size={18} aria-hidden="true" />
+        </button>
+        {open && <ProjectFlow flow={flow} />}
+      </dialog>
+    </>
   );
 }
 

@@ -13,8 +13,8 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#fafbfc",
-        color: "#151c29",
+        background: "#fffdf8",
+        color: "#292925",
         padding: "64px 72px",
         fontFamily: "sans-serif",
       }}
@@ -24,24 +24,24 @@ export default function OpenGraphImage() {
           display: "flex",
           justifyContent: "space-between",
           fontSize: 24,
-          color: "#465167",
+          color: "#575950",
         }}
       >
         <span>Full-stack Developer</span>
         <span>Ho Chi Minh City, Vietnam</span>
       </div>
       <div style={{ display: "flex", fontSize: 116, letterSpacing: "-7px" }}>
-        Keith Vuong<span style={{ color: "#234ca7" }}>.</span>
+        Keith Vuong<span style={{ color: "#a54223" }}>.</span>
       </div>
       <div
         style={{
           display: "flex",
-          borderTop: "1px solid #dce1e9",
+          borderTop: "1px solid #dfded4",
           paddingTop: 28,
           fontSize: 28,
         }}
       >
-        Responsive interfaces. Secure APIs. Cloud-ready systems.
+        I build web and mobile apps with React, React Native and NestJS.
       </div>
     </div>,
     size,
