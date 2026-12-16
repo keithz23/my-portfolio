@@ -80,15 +80,27 @@ export function AccentPicker() {
 
 const subscribeToNothing = () => () => {};
 
+export function ThemeToggle() {
+  const { setTheme, resolvedTheme } = useTheme();
+  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
+  const dark = resolvedTheme === "dark";
+
+  return (
+    <button className="theme-toggle" type="button" aria-label="Dark theme"
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-pressed={hydrated && resolvedTheme ? dark : undefined}>
+      <MoonIcon className="theme-moon" size={17} aria-hidden="true" />
+      <SunIcon className="theme-sun" size={17} aria-hidden="true" />
+    </button>
+  );
+}
+
 export default function Navbar({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const active = pathname.startsWith("/work/") ? "/work" : pathname;
   const [hovered, setHovered] = useState<string | null>(null);
   const navigation = useRef<HTMLElement>(null);
   const selected = hovered ?? active;
-  const { setTheme, resolvedTheme } = useTheme();
-  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
-  const dark = resolvedTheme === "dark";
 
   useLayoutEffect(() => {
     const nav = navigation.current;
@@ -145,12 +157,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
         </div>
         <div className="header-actions">
           {children}
-          <button className="theme-toggle" type="button" aria-label="Dark theme"
-            onClick={() => setTheme(dark ? "light" : "dark")}
-            aria-pressed={hydrated && resolvedTheme ? dark : undefined}>
-            <MoonIcon className="theme-moon" size={17} aria-hidden="true" />
-            <SunIcon className="theme-sun" size={17} aria-hidden="true" />
-          </button>
+          <ThemeToggle />
         </div>
         <AccentPicker />
       </div>
