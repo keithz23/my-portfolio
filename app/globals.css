@@ -444,7 +444,7 @@
 
 /* Experience and project index */
 .page-content > :is(.profile-intro, section) + section { margin-top: 1.9375rem; }
-.section-heading, .entry-header, .portfolio-footer, .contact-body header {
+.section-heading, .entry-header, .contact-body header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -734,13 +734,61 @@ html:has(dialog[open]) {
 .contact-body > a:hover { color: var(--primary); }
 .contact-links { margin-top: .875rem; }
 .portfolio-footer {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: min(21%, 108px) 1fr min(21%, 108px);
+  align-items: center;
+  min-height: 94px;
   margin-top: 1.5rem;
   border-top: 1px solid var(--border);
-  padding-top: .875rem;
   font-size: .8125rem;
 }
 
-.portfolio-footer a { font-size: inherit; }
+.portfolio-footer canvas {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% + 24px);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.footer-pet {
+  align-self: stretch;
+  visibility: hidden;
+  border-radius: .5rem;
+  outline-offset: -2px;
+}
+
+.portfolio-footer canvas[data-ready] ~ .footer-pet { visibility: visible; }
+.footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+
+.footer-links a, .footer-links .theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: inherit;
+  justify-content: center;
+}
+
+.footer-links .theme-toggle { background: transparent; border: 0; color: var(--primary); }
+.footer-links .theme-toggle:hover { background: var(--secondary); }
+
+@container (max-width: 510px) {
+  .footer-links { gap: 0; font-size: .75rem; }
+  .footer-links a span { display: none; }
+}
+
+@container (max-width: 380px) {
+  .footer-links { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; padding-top: .5rem; }
+  .footer-links p { grid-column: 1 / -1; }
+}
+
 .not-found { padding-top: 3rem; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -809,7 +857,7 @@ html:has(dialog[open]) {
     gap: 0;
   }
   .top-navigation > * { padding-inline: .4375rem; font-size: .8125rem; }
-  .notebook { padding: 1.5rem 1rem 1rem; }
+  .notebook { padding: 1.5rem 1rem max(2.875rem, env(safe-area-inset-bottom)); }
   .profile-intro { display: block; }
   .profile-intro figure { width: min(100%, 19.375rem); margin: .75rem auto 0; }
   .profile-copy h1 { font-size: clamp(1.9375rem, 7vw, 2.625rem); }
